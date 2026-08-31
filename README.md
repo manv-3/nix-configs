@@ -14,7 +14,7 @@ This repository contains my personal NixOS configurations. You can use it to rep
 
 1. **Clone this repository:**
    ```bash
-   git clone <YOUR-GITHUB-REPO-URL> ~/nixos-config
+   git clone <https://github.com/manv-3/nix-config> ~/nixos-config
    cd ~/nixos-config
    ```
 
