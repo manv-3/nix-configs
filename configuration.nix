@@ -18,7 +18,8 @@
 
   networking.hostName = "nixos"; # Define your hostname.
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
-  # networking.wireless.enable = true;  # Enables wireless support via wpa_supplicant.
+
+  # Hyprland Wayland Compositor
   programs.hyprland = {
     enable = true;
     xwayland.enable = true;
@@ -29,6 +30,34 @@
   xdg.portal = {
     enable = true;
     extraPortals = [ pkgs.xdg-desktop-portal-hyprland ];
+  };
+
+  # Load NVIDIA driver for Xorg and Wayland
+  services.xserver.videoDrivers = [ "nvidia" ];
+
+  hardware.nvidia = {
+    # Modesetting is required.
+    modesetting.enable = true;
+
+    # Nvidia power management.
+    powerManagement.enable = false;
+    powerManagement.finegrained = false;
+
+    open = false;
+    nvidiaSettings = true;
+    package = config.boot.kernelPackages.nvidiaPackages.stable;
+
+    # Setup NVIDIA PRIME (Hybrid Graphics) offload
+    prime = {
+      offload = {
+        enable = true;
+        enableOffloadCmd = true;
+      };
+      # Bus ID of the Intel GPU
+      intelBusId = "PCI:0:2:0";
+      # Bus ID of the NVIDIA GPU
+      nvidiaBusId = "PCI:1:0:0";
+    };
   };
 
   # Enable networking
@@ -74,7 +103,9 @@
     alsa.support32Bit = true;
     pulse.enable = true;
   };
- virtualisation.docker.enable=true;
+
+  virtualisation.docker.enable = true;
+
   users.users."ms" = {
     isNormalUser = true;
     description = "ms";
@@ -83,15 +114,70 @@
     ];
   };
 
+  services.postgresql = {
+    enable = true;
+    ensureDatabases = [ "ms" ];
+    authentication = pkgs.lib.mkOverride 10 ''
+      #type database  DBuser  auth-method
+      local all       all     trust
+      # IPv4 local connections:
+      host  all       all     127.0.0.1/32   trust
+      # IPv6 local connections:
+      host  all       all     ::1/128        trust
+    '';
+  };
+
+  # Use Modern Standby (s2idle) instead of deep sleep so the RGB controller doesn't lose power and crash
+  boot.kernelParams = [ "mem_sleep_default=s2idle" ];
+
   # Install firefox.
   programs.firefox.enable = true;
 
   # Allow unfree packages
   nixpkgs.config.allowUnfree = true;
   programs.nix-ld.enable = true;
-  # List packages installed in system profile.
+
+  nixpkgs.overlays = [
+    (final: prev: {
+      mongodb-compass = prev.mongodb-compass.overrideAttrs (old: {
+        buildCommand = builtins.replaceStrings
+          [ "wrapGAppsHook $out/bin/mongodb-compass" ]
+          [ "output=out wrapGAppsHook" ]
+          old.buildCommand;
+      });
+    })
+  ];
+
+  # Enable ollama
+  services.ollama.enable = true;
+
+  # Enable Steam services
+  programs.steam = {
+    enable = true;
+    remotePlay.openFirewall = true;
+    dedicatedServer.openFirewall = true;
+  };
+
+  # Fonts required by Revo Shell and modern Wayland setups
+  fonts.packages = with pkgs; [
+    nerd-fonts.jetbrains-mono
+    nerd-fonts.fira-code
+    material-symbols
+    font-awesome
+    noto-fonts
+    noto-fonts-color-emoji
+  ];
+
+  # List packages installed in system profile
   environment.systemPackages = with pkgs; [
-   
+    # User Applications & Dev Tools
+    discord
+    pkgs.mongodb-compass
+    pkgs.codex
+    kiro-cli
+    btop
+    pkgs.neovim
+    pkgs.libreoffice-fresh
     nodejs
     vscode
     spotify
@@ -100,6 +186,49 @@
     vim
     wget
     efibootmgr
+
+    # Revo Shell & Quickshell Engine
+    quickshell
+    swww
+    awww
+    matugen
+    cliphist
+    wl-clipboard
+    hypridle
+    hyprlock
+    hyprpolkitagent
+    hyprsunset
+    hyprpicker
+    hyprshot
+    grim
+    slurp
+    swappy
+    wf-recorder
+    brightnessctl
+    playerctl
+    swayosd
+    cava
+    fastfetch
+    socat
+    jq
+    zenity
+    wtype
+    easyeffects
+    pavucontrol
+    libnotify
+    pywal
+    rofi
+
+    # Python Environment with libraries required by Quickshell & Hypr scripts
+    (python3.withPackages (ps: with ps; [
+      pillow
+      materialyoucolor
+      requests
+      click
+      loguru
+      numpy
+      psutil
+    ]))
   ];
 
   system.stateVersion = "26.05";
