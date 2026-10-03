@@ -54,6 +54,8 @@ start_dot() {
     local target="$1"
     stop_all_quickshell
 
+    local QT_EXTRA_QML="/run/current-system/sw/lib/qt-6/qml:/nix/store/dacgzrsxd134ypb0yk6pbhm6y3p0z6i9-qt5compat-6.11.1/lib/qt-6/qml:/nix/store/g6c6y99aq0fvcfbshcvfkngxy8fzv6y7-qtpositioning-6.11.1/lib/qt-6/qml:/nix/store/l0rvyx8ih3bx5iyj7459y234nvq9qqf1-syntax-highlighting-6.26.0/lib/qt-6/qml:/nix/store/fpzffzmvbr6xwdsgwk3nmykf41ah8ahv-kirigami-6.26.0/lib/qt-6/qml"
+
     if [[ "$target" == "default" ]]; then
         if [[ -f "$HYPR_QS/Main.qml" ]]; then
             setsid -f quickshell -p "$HYPR_QS/Main.qml" >/dev/null 2>&1
@@ -62,23 +64,23 @@ start_dot() {
             setsid -f quickshell -p "$HYPR_QS/TopBar.qml" >/dev/null 2>&1
         fi
     elif [[ "$target" == "macos" ]]; then
-        setsid -f quickshell -p "$QS_BASE/macos/shell.qml" >"$HOME/macos.log" 2>&1
+        setsid -f bash -c "QML2_IMPORT_PATH=\"$QT_EXTRA_QML:\$QML2_IMPORT_PATH\" quickshell -p $QS_BASE/macos/shell.qml" >"$HOME/macos.log" 2>&1
         setsid -f "$QS_BASE/k4/arrancar" >/tmp/k4.log 2>&1
     elif [[ "$target" == "ii" ]]; then
-        setsid -f qs -p "$QS_BASE/ii" >/tmp/ii.log 2>&1
+        setsid -f bash -c "QML2_IMPORT_PATH=\"$QT_EXTRA_QML:\$QML2_IMPORT_PATH\" qs -p $QS_BASE/ii" >/tmp/ii.log 2>&1
     elif [[ "$target" == "k4" ]]; then
         setsid -f "$QS_BASE/k4/arrancar" >/tmp/k4.log 2>&1
     elif [[ "$target" == "ryoku" ]]; then
         setsid -f bash -c "$QS_BASE/ryoku/launch.sh" >/dev/null 2>&1
     elif [[ -d "$QS_BASE/$target" ]]; then
         if [[ -f "$QS_BASE/$target/shell.qml" ]]; then
-            local env_prefix=""
+            local import_path="$QT_EXTRA_QML"
             if [[ -d "$QS_BASE/$target/build/qml" ]]; then
-                env_prefix="QML2_IMPORT_PATH=$QS_BASE/$target/build/qml "
+                import_path="$QS_BASE/$target/build/qml:$import_path"
             elif [[ -d "$QS_BASE/$target/api" ]]; then
-                env_prefix="QML2_IMPORT_PATH=$QS_BASE/$target/api "
+                import_path="$QS_BASE/$target/api:$import_path"
             fi
-            setsid -f bash -c "${env_prefix}quickshell -p $QS_BASE/$target/shell.qml" >"$HOME/${target}.log" 2>&1
+            setsid -f bash -c "QML2_IMPORT_PATH=\"$import_path:\$QML2_IMPORT_PATH\" quickshell -p $QS_BASE/$target/shell.qml" >"$HOME/${target}.log" 2>&1
         fi
     fi
 }

@@ -220,6 +220,10 @@
     rofi
     imagemagick
     psmisc
+    qt6.qt5compat
+    qt6.qtpositioning
+    kdePackages.syntax-highlighting
+    kdePackages.kirigami
 
     # Python Environment with libraries required by Quickshell & Hypr scripts
     (python3.withPackages (ps: with ps; [
