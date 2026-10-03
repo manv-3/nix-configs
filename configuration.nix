@@ -220,8 +220,10 @@
     rofi
     imagemagick
     psmisc
+    fish
     qt6.qt5compat
     qt6.qtpositioning
+    qt6.qtmultimedia
     kdePackages.syntax-highlighting
     kdePackages.kirigami
 
