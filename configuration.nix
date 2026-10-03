@@ -218,6 +218,8 @@
     libnotify
     pywal
     rofi
+    imagemagick
+    psmisc
 
     # Python Environment with libraries required by Quickshell & Hypr scripts
     (python3.withPackages (ps: with ps; [

@@ -31,11 +31,9 @@ while true; do
 
     [ -f "$MATUGEN_RELOAD" ] && bash "$MATUGEN_RELOAD"
 
-    kill $(pgrep -f "Main.qml") 2>/dev/null || true
-    kill $(pgrep -f "TopBar.qml") 2>/dev/null || true
-
-    sleep 0.5
-
-    nohup quickshell -p "$QS_DIR/Main.qml" >/dev/null 2>&1 &
-    nohup quickshell -p "$QS_DIR/TopBar.qml" >/dev/null 2>&1 &
+    if pgrep -f "TopBar\.qml" >/dev/null 2>&1; then
+        kill $(pgrep -f "TopBar.qml") 2>/dev/null || true
+        sleep 0.3
+        nohup quickshell -p "$QS_DIR/TopBar.qml" >/dev/null 2>&1 &
+    fi
 done

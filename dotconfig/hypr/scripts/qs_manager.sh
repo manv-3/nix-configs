@@ -113,16 +113,15 @@ handle_network_prep() {
 MAIN_QML_PATH="$HOME/.config/hypr/scripts/quickshell/Main.qml"
 BAR_QML_PATH="$HOME/.config/hypr/scripts/quickshell/TopBar.qml"
 
-# If Waffle (Windows-look shell) or the macOS-look shell is running, the base
-# shell (Main/TopBar) must stay off. Never bring it back while one of those
-# modes is active, otherwise the shells fight each other. This guard mirrors
-# toggle_waffle.sh's waffle_running() and toggle_macos.sh's macos_running().
-waffle_active() {
-    pgrep -f "qs -p .*quickshell/ii" >/dev/null 2>&1 || pgrep -f "quickshell.*-p .*quickshell/ii" >/dev/null 2>&1 || \
-    pgrep -f "quickshell.*-p .*quickshell/macos" >/dev/null 2>&1 || pgrep -f "quickshell.*macos/shell\.qml" >/dev/null 2>&1
+# If any modular shell (e.g. lotus, lucid, macos, ii, k4, etc.) is running,
+# the base shell (Main/TopBar) must stay off so they don't overlap.
+other_shell_active() {
+    pgrep -f "quickshell.*quickshell/" >/dev/null 2>&1 || \
+    pgrep -f "qs.*quickshell/" >/dev/null 2>&1 || \
+    pgrep -f "ryoku/shell/ipc/ryoku-shell" >/dev/null 2>&1
 }
 
-if ! waffle_active; then
+if ! other_shell_active; then
     if ! pgrep -f "quickshell.*Main\.qml" >/dev/null; then
         quickshell -p "$MAIN_QML_PATH" >/dev/null 2>&1 &
         disown

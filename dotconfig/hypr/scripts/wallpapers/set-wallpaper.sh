@@ -60,14 +60,10 @@ matugen image "$WALL" --source-color-index 0
 
 [ -f "$MATUGEN_RELOAD" ] && bash "$MATUGEN_RELOAD"
 
-sleep 0.5
-
-kill $(pgrep -f "Main.qml") 2>/dev/null || true
-kill $(pgrep -f "TopBar.qml") 2>/dev/null || true
-
-sleep 0.5
-
-nohup quickshell -p "$MAIN_QML" >/dev/null 2>&1 &
-nohup quickshell -p "$TOPBAR_QML" >/dev/null 2>&1 &
+if pgrep -f "TopBar\.qml" >/dev/null 2>&1; then
+    kill $(pgrep -f "TopBar.qml") 2>/dev/null || true
+    sleep 0.3
+    nohup quickshell -p "$TOPBAR_QML" >/dev/null 2>&1 &
+fi
 
 echo "All done!"

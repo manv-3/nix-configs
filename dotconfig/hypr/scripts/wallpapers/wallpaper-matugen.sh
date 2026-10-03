@@ -21,11 +21,9 @@ matugen image "$WALLPAPER" --source-color-index 0
 
 sleep 0.5
 
-# ─── 5. أعد تشغيل quickshell ────────────────────────
-kill $(pgrep -f "Main.qml") 2>/dev/null || true
-kill $(pgrep -f "TopBar.qml") 2>/dev/null || true
-
-sleep 0.5
-
-nohup quickshell -p "$MAIN_QML" >/dev/null 2>&1 &
-nohup quickshell -p "$TOPBAR_QML" >/dev/null 2>&1 &
+# ─── 5. Reload TopBar ONLY if it was already running ─────
+if pgrep -f "TopBar\.qml" >/dev/null 2>&1; then
+    kill $(pgrep -f "TopBar.qml") 2>/dev/null || true
+    sleep 0.3
+    nohup quickshell -p "$TOPBAR_QML" >/dev/null 2>&1 &
+fi

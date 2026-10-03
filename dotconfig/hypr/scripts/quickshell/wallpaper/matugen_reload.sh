@@ -63,7 +63,7 @@ done
 # ------------------------------------------------------------------------------
 
 # Reload Kitty instances
-killall -USR1 kitty
+pkill -USR1 -x kitty 2>/dev/null || true
 
 # Reload CAVA
 # ALWAYS rebuild the final config file from the base and newly generated colors
@@ -71,7 +71,7 @@ cat ~/.config/cava/config_base ~/.config/cava/colors > ~/.config/cava/config 2>/
 
 # Tell CAVA to reload the config ONLY if it is currently running
 if pgrep -x "cava" > /dev/null; then
-    killall -USR1 cava
+    pkill -USR1 -x cava 2>/dev/null || true
 fi
 
 # Reload SwayNC CSS styling dynamically without killing the daemon
@@ -80,6 +80,6 @@ if command -v swaync-client &> /dev/null; then
 fi
 
 # Restart swayosd-server in the background and disown it so the script doesn't hang
-killall swayosd-server 2>/dev/null
+pkill -x swayosd-server 2>/dev/null || true
 swayosd-server --top-margin 0.9 --style "$HOME/.config/swayosd/style.css" > /dev/null 2>&1 &
 disown
