@@ -132,7 +132,6 @@ show_rofi_menu() {
             macos)   label="macos    │ 🍎 macOS + 🏝️ k4 Dynamic Island" ;;
             ii)      label="ii       │ 🪟 ii (Windows 11 Waffle)" ;;
             k4)      label="k4       │ 🏝️ k4 (Dynamic Island الكاملة)" ;;
-            shell)   label="shell    │ 🌌 Caelestia Shell" ;;
             ryoku)   label="ryoku    │ 🎴 Ryoku Shell (力と美)" ;;
             *)       label="$dot    │ 🎨 $dot" ;;
         esac
