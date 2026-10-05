@@ -84,6 +84,7 @@ PanelWindow {
             "  title=\"$name\"; " +
             "  icon=\"🎨\"; " +
             "  desc=\"Custom Quickshell Dot\"; " +
+            "  if [ \"$name\" = \"lotus-dotfiles\" ]; then title=\"Lotus Shell\"; icon=\"🪷\"; desc=\"Lotus Minimal Shell & Island Dashboard\"; fi; " +
             "  if [ \"$name\" = \"macos\" ]; then title=\"macOS Tahoe\"; icon=\"🍎\"; desc=\"macOS Style MenuBar, Dock & Control Center\"; fi; " +
             "  if [ \"$name\" = \"ii\" ]; then title=\"Windows 11 (Waffle)\"; icon=\"🪟\"; desc=\"Illogical Impulse Waffle Shell\"; fi; " +
             "  if [ \"$name\" = \"k4\" ]; then title=\"K4 Theme\"; icon=\"✨\"; desc=\"K4 Cyberpunk Quickshell Theme\"; fi; " +
