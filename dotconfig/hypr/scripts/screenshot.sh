@@ -151,9 +151,10 @@ if [ "$FULL_MODE" = true ] || [ -n "$GEOMETRY" ]; then
     fi
 
     if [ "$EDIT_MODE" = true ]; then
-        eval $GRIM_CMD | GSK_RENDERER=gl satty --filename - --output-filename "$FILENAME" --init-tool brush --copy-command wl-copy
+        eval $GRIM_CMD | GSK_RENDERER=gl satty --filename - --output-filename "$FILENAME" --init-tool brush --copy-command 'wl-copy -t image/png'
     else
-        eval $GRIM_CMD | tee "$FILENAME" | wl-copy
+        eval $GRIM_CMD > "$FILENAME"
+        wl-copy -t image/png < "$FILENAME"
     fi
 
     if [ -s "$FILENAME" ]; then
