@@ -10,23 +10,23 @@ HYPR_QS="$HOME/.config/hypr/scripts/quickshell"
 get_active_dot() {
     if pgrep -f "ryoku/shell/ipc/ryoku-shell" >/dev/null 2>&1; then
         echo "ryoku"
-    elif pgrep -f "quickshell.*macos" >/dev/null 2>&1 || pgrep -f "qs.*macos" >/dev/null 2>&1; then
+    elif pgrep -f "(quickshell|qs)[[:space:]].*/macos(/|[[:space:]]|$)" >/dev/null 2>&1; then
         echo "macos"
-    elif pgrep -f "quickshell.*ii" >/dev/null 2>&1 || pgrep -f "qs.*ii" >/dev/null 2>&1; then
+    elif pgrep -f "(quickshell|qs)[[:space:]].*/ii(/|[[:space:]]|$)" >/dev/null 2>&1; then
         echo "ii"
-    elif pgrep -f "quickshell.*k4" >/dev/null 2>&1 || pgrep -f "qs.*k4" >/dev/null 2>&1; then
+    elif pgrep -f "(quickshell|qs)[[:space:]].*/k4(/|[[:space:]]|$)" >/dev/null 2>&1; then
         echo "k4"
     else
         for dir in "$QS_BASE"/*/; do
             [[ -d "$dir" && -f "$dir/shell.qml" ]] || continue
             local dot_name
             dot_name=$(basename "$dir")
-            if pgrep -f "quickshell.*$dot_name" >/dev/null 2>&1 || pgrep -f "qs.*$dot_name" >/dev/null 2>&1; then
+            if pgrep -f "(quickshell|qs)[[:space:]].*/$dot_name(/|[[:space:]]|$)" >/dev/null 2>&1; then
                 echo "$dot_name"
                 return
             fi
         done
-        if pgrep -f "Main\.qml" >/dev/null 2>&1 || pgrep -f "TopBar\.qml" >/dev/null 2>&1; then
+        if pgrep -f "(quickshell|qs)[[:space:]].*(Main|TopBar)\.qml" >/dev/null 2>&1; then
             echo "default"
         else
             echo "none"
@@ -37,6 +37,8 @@ get_active_dot() {
 # ─── 2. Stop All Quickshell Instances ─────────────────────
 stop_all_quickshell() {
     pkill -9 -f "ryoku/shell/ipc/ryoku-shell" 2>/dev/null || true
+    pkill -9 -f "k4/arrancar" 2>/dev/null || true
+    pkill -9 -f "k4/tools" 2>/dev/null || true
     pkill -9 -f "quickshell -p" 2>/dev/null || true
     pkill -9 -f "quickshell -c" 2>/dev/null || true
     pkill -9 -f "qs -p" 2>/dev/null || true
@@ -54,7 +56,7 @@ start_dot() {
     local target="$1"
     stop_all_quickshell
 
-    local QT_EXTRA_QML="/run/current-system/sw/lib/qt-6/qml:/nix/store/dacgzrsxd134ypb0yk6pbhm6y3p0z6i9-qt5compat-6.11.1/lib/qt-6/qml:/nix/store/g6c6y99aq0fvcfbshcvfkngxy8fzv6y7-qtpositioning-6.11.1/lib/qt-6/qml:/nix/store/l0rvyx8ih3bx5iyj7459y234nvq9qqf1-syntax-highlighting-6.26.0/lib/qt-6/qml:/nix/store/fpzffzmvbr6xwdsgwk3nmykf41ah8ahv-kirigami-6.26.0/lib/qt-6/qml"
+    local QT_EXTRA_QML="/run/current-system/sw/lib/qt-6/qml:/nix/store/dacgzrsxd134ypb0yk6pbhm6y3p0z6i9-qt5compat-6.11.1/lib/qt-6/qml:/nix/store/g6c6y99aq0fvcfbshcvfkngxy8fzv6y7-qtpositioning-6.11.1/lib/qt-6/qml:/nix/store/7k8r8fg48qhkv1ifg2s80jv6s3bw58kh-qtmultimedia-6.11.1/lib/qt-6/qml:/nix/store/l0rvyx8ih3bx5iyj7459y234nvq9qqf1-syntax-highlighting-6.26.0/lib/qt-6/qml:/nix/store/fpzffzmvbr6xwdsgwk3nmykf41ah8ahv-kirigami-6.26.0/lib/qt-6/qml"
 
     if [[ "$target" == "default" ]]; then
         if [[ -f "$HYPR_QS/Main.qml" ]]; then
@@ -80,7 +82,7 @@ start_dot() {
             elif [[ -d "$QS_BASE/$target/api" ]]; then
                 import_path="$QS_BASE/$target/api:$import_path"
             fi
-            setsid -f bash -c "QML2_IMPORT_PATH=\"$import_path:\$QML2_IMPORT_PATH\" quickshell -p $QS_BASE/$target/shell.qml" >"$HOME/${target}.log" 2>&1
+            setsid -f bash -c "LOTUS_NOTIFICATION_SERVER=1 QML2_IMPORT_PATH=\"$import_path:\$QML2_IMPORT_PATH\" quickshell -p $QS_BASE/$target/shell.qml" >"$HOME/${target}.log" 2>&1
         fi
     fi
 }
@@ -90,7 +92,12 @@ get_available_dots() {
     local dots=("default")
     for d in "$QS_BASE"/*/; do
         if [[ -d "$d" && -f "$d/shell.qml" ]]; then
-            dots+=("$(basename "$d")")
+            local bname
+            bname=$(basename "$d")
+            # Exclude shells incompatible with Hyprland or missing required C++ plugins
+            if [[ "$bname" != "imported-1789667132" && "$bname" != "vast-shell" && "$bname" != "ryoku" ]]; then
+                dots+=("$bname")
+            fi
         fi
     done
     echo "${dots[@]}"
@@ -130,16 +137,27 @@ show_rofi_menu() {
     for dot in "${dots_list[@]}"; do
         local label=""
         case "$dot" in
-            default) label="default  │ ⚙️ Default (System Shell)" ;;
-            macos)   label="macos    │ 🍎 macOS + 🏝️ k4 Dynamic Island" ;;
-            ii)      label="ii       │ 🪟 ii (Windows 11 Waffle)" ;;
-            k4)      label="k4       │ 🏝️ k4 (Dynamic Island الكاملة)" ;;
-            ryoku)   label="ryoku    │ 🎴 Ryoku Shell (力と美)" ;;
-            *)       label="$dot    │ 🎨 $dot" ;;
+            default)            label="default            │ ⚙️ Default (System Shell)" ;;
+            macos)              label="macos              │ 🍎 macOS + 🏝️ k4 Dynamic Island" ;;
+            ii)                 label="ii                 │ 🪟 ii (Windows 11 Waffle)" ;;
+            k4)                 label="k4                 │ 🏝️ k4 (Dynamic Island)" ;;
+            end4-pc)            label="end4-pc            │ 💎 End4 Dots (Hyprland Shell)" ;;
+            lotus-dotfiles)     label="lotus-dotfiles     │ 🪷 Lotus Minimal Shell" ;;
+            lucid)              label="lucid              │ 🫧 Lucid Glass Shell" ;;
+            cartoon-shell)      label="cartoon-shell      │ 🎨 Cartoon Cyber Shell" ;;
+            synoptik)           label="synoptik           │ 📊 Synoptik Dashboard Shell" ;;
+            nibrasshell)        label="nibrasshell        │ 🌌 Nibras Futuristic Shell" ;;
+            11)                 label="11                 │ 🖥️ Windows 11 Shell" ;;
+            macduo)             label="macduo             │ 🍏 macOS Duo Shell" ;;
+            hyprland-minions)   label="hyprland-minions   │ 👾 Minions Dynamic Island" ;;
+            zesis)              label="zesis              │ 🪐 Zesis Celestial Shell" ;;
+            Q1)                 label="Q1                 │ ⚡ Q1 Quick Bar" ;;
+            persona-quickshell) label="persona-quickshell │ 🎭 Persona 5 Shell" ;;
+            *)                  label="$dot              │ 🎨 $dot" ;;
         esac
 
         if [[ "$dot" == "$active" ]]; then
-            options+="$label  ✔ [نشط]\n"
+            options+="$label  ✔ [Active]\n"
         else
             options+="$label\n"
         fi
@@ -150,7 +168,7 @@ show_rofi_menu() {
     selected=$(echo -e "$options" | rofi -dmenu \
         -p "Quickshell Dots" \
         -config "$HOME/.config/rofi/config.rasi" \
-        -theme-str 'listview { columns: 1; lines: 8; spacing: 4px; }' \
+        -theme-str 'listview { columns: 1; lines: 10; spacing: 4px; }' \
         -theme-str 'element { orientation: horizontal; padding: 8px 12px; }' \
         -theme-str 'element-text { enabled: true; vertical-align: 0.5; font: "Inter DemiBold 12"; }' \
         -theme-str 'element-icon { enabled: false; }' \
@@ -175,6 +193,8 @@ show_rofi_menu() {
 
 # ─── Main Switcher ────────────────────────────────────────
 case "${1:-menu}" in
+    --active|-a|status) get_active_dot ;;
+    --list|-l|list) get_available_dots ;;
     --next|-n) cycle_next ;;
     --menu|-m|menu) show_rofi_menu ;;
     *) start_dot "$1" ;;
