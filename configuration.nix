@@ -26,6 +26,7 @@
   };
 
   hardware.graphics.enable = true;
+  hardware.opentabletdriver.enable = true;
 
   xdg.portal = {
     enable = true;
