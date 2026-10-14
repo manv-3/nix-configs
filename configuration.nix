@@ -176,7 +176,7 @@
     pkgs.mongodb-compass
     pkgs.codex
     kiro-cli
-    btop
+    (btop.override { cudaSupport = true; })
     pkgs.neovim
     pkgs.libreoffice-fresh
     nodejs
