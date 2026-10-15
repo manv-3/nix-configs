@@ -26,7 +26,14 @@
     xwayland.enable = true;
   };
 
-  hardware.graphics.enable = true;
+  hardware.graphics = {
+    enable = true;
+    extraPackages = with pkgs; [
+      intel-media-driver
+      intel-vaapi-driver
+      libva-utils
+    ];
+  };
   hardware.opentabletdriver.enable = true;
 
   xdg.portal = {
