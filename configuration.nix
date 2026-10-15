@@ -167,6 +167,10 @@
     dedicatedServer.openFirewall = true;
   };
 
+  # Enable VirtualBox
+  virtualisation.virtualbox.host.enable = true;
+  users.extraGroups.vboxusers.members = [ "ms" ];
+
   # Fonts required by Revo Shell and modern Wayland setups
   fonts.packages = with pkgs; [
     nerd-fonts.jetbrains-mono
