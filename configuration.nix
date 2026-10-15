@@ -179,6 +179,9 @@
 
   # List packages installed in system profile
   environment.systemPackages = with pkgs; [
+    # Power mode switcher
+    (writeScriptBin "powermode" (builtins.readFile ./power-modes/powermode))
+
     # User Applications & Dev Tools
     obs-studio
     discord
@@ -248,6 +251,16 @@
       psutil
     ]))
   ];
+
+  # ── Power-Mode Specialisations ──────────────────────────────────
+  # Two boot/runtime profiles: "performance" and "powersave"
+  # Switch live:  sudo powermode performance
+  #               sudo powermode powersave
+  # Or rebuild:   sudo nixos-rebuild switch --specialisation performance
+  specialisation = {
+    performance.configuration = import ./power-modes/performance.nix;
+    powersave.configuration    = import ./power-modes/powersave.nix;
+  };
 
   system.stateVersion = "26.05";
 }
