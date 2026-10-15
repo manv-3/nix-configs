@@ -1,0 +1,113 @@
+#!/usr/bin/env bash
+# ────────────────────────────────────────────────────────────
+# powermode – switch between NixOS power specialisations
+# Usage:  sudo powermode performance
+#         sudo powermode powersave
+#         powermode status        (no sudo needed)
+# ────────────────────────────────────────────────────────────
+
+set -euo pipefail
+
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+usage() {
+  echo -e "${CYAN}powermode${NC} – NixOS power-mode switcher"
+  echo ""
+  echo -e "  ${GREEN}sudo powermode performance${NC}  – Max CPU, GPU ON, max clocks"
+  echo -e "  ${GREEN}sudo powermode powersave${NC}    – GPU OFF, CPU capped, max battery"
+  echo -e "  ${GREEN}powermode status${NC}            – Show current mode & stats"
+  echo ""
+  exit 0
+}
+
+status() {
+  echo -e "${CYAN}──── Current Power Status ────${NC}"
+
+  # Power profile
+  local profile
+  profile=$(powerprofilesctl get 2>/dev/null || echo "unknown")
+  echo -e "  Power Profile  : ${YELLOW}${profile}${NC}"
+
+  # CPU governor
+  local gov
+  gov=$(cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor 2>/dev/null || echo "unknown")
+  echo -e "  CPU Governor   : ${YELLOW}${gov}${NC}"
+
+  # Turbo boost
+  local turbo
+  turbo=$(cat /sys/devices/system/cpu/intel_pstate/no_turbo 2>/dev/null || echo "?")
+  if [ "$turbo" = "0" ]; then
+    echo -e "  Turbo Boost    : ${GREEN}ON${NC}"
+  else
+    echo -e "  Turbo Boost    : ${RED}OFF${NC}"
+  fi
+
+  # P-State cap
+  local maxperf
+  maxperf=$(cat /sys/devices/system/cpu/intel_pstate/max_perf_pct 2>/dev/null || echo "?")
+  echo -e "  Max P-State    : ${YELLOW}${maxperf}%%${NC}"
+
+  # NVIDIA GPU power state
+  local nv_status
+  nv_status=$(cat /sys/bus/pci/devices/0000:01:00.0/power/runtime_status 2>/dev/null || echo "unknown")
+  if [ "$nv_status" = "suspended" ]; then
+    echo -e "  NVIDIA dGPU    : ${GREEN}Suspended (OFF)${NC}"
+  elif [ "$nv_status" = "active" ]; then
+    echo -e "  NVIDIA dGPU    : ${YELLOW}Active (ON)${NC}"
+  else
+    echo -e "  NVIDIA dGPU    : ${YELLOW}${nv_status}${NC}"
+  fi
+
+  # Battery
+  local bat
+  bat=$(cat /sys/class/power_supply/BAT*/capacity 2>/dev/null || echo "?")
+  local bat_status
+  bat_status=$(cat /sys/class/power_supply/BAT*/status 2>/dev/null || echo "?")
+  echo -e "  Battery        : ${YELLOW}${bat}%% (${bat_status})${NC}"
+
+  echo -e "${CYAN}──────────────────────────────${NC}"
+}
+
+switch_mode() {
+  local mode="$1"
+  local spec_path="/nix/var/nix/profiles/system/specialisation/${mode}"
+
+  if [ ! -d "$spec_path" ]; then
+    echo -e "${RED}Error:${NC} Specialisation '${mode}' not found at ${spec_path}"
+    echo -e "Have you rebuilt? Run: ${CYAN}sudo nixos-rebuild switch${NC}"
+    exit 1
+  fi
+
+  echo -e "${CYAN}Switching to ${YELLOW}${mode}${CYAN} mode...${NC}"
+  sudo "${spec_path}/bin/switch-to-configuration" switch
+  echo -e "${GREEN}✓ Switched to ${mode} mode.${NC}"
+  echo ""
+  status
+}
+
+if [ $# -eq 0 ]; then
+  usage
+fi
+
+case "$1" in
+  performance|perf)
+    switch_mode "performance"
+    ;;
+  powersave|save|battery)
+    switch_mode "powersave"
+    ;;
+  status|info)
+    status
+    ;;
+  -h|--help|help)
+    usage
+    ;;
+  *)
+    echo -e "${RED}Unknown mode:${NC} $1"
+    usage
+    ;;
+esac
