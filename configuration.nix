@@ -13,6 +13,7 @@
 
   # Use the systemd-boot EFI boot loader.
   boot.loader.systemd-boot.enable = true;
+  boot.loader.systemd-boot.configurationLimit = 3; # Keep only 3 generations to prevent small 196M /boot partition from filling up
   boot.loader.efi.canTouchEfiVariables = true;
   boot.loader.timeout = 5;
 
