@@ -180,6 +180,7 @@
   # List packages installed in system profile
   environment.systemPackages = with pkgs; [
     # User Applications & Dev Tools
+    obs-studio
     discord
     pkgs.mongodb-compass
     pkgs.codex
