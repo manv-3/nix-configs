@@ -1,0 +1,125 @@
+{
+    "appearance": {
+        "countryFlag": "india",
+        "dark": "dark",
+        "dynamic": false,
+        "enableBorder": false,
+        "font": "ComicShannsMono Nerd Font",
+        "fonts": "",
+        "light": "light",
+        "matugenType": "scheme-tonal-spot",
+        "mode": "dark",
+        "radius1": 22,
+        "radius2": 16,
+        "radius3": 8,
+        "styleIcons": "image",
+        "theme": "matugen"
+    },
+    "bar": {
+        "bluetooth": {
+            "active": true,
+            "style": 1
+        },
+        "brightness": {
+            "active": true,
+            "style": 1
+        },
+        "cpu": {
+            "active": true,
+            "style": 1
+        },
+        "disk": {
+            "active": true,
+            "style": 1
+        },
+        "iconLauncher": "default",
+        "iconWorkspace": "pacman",
+        "position": "top",
+        "ram": {
+            "active": true,
+            "style": 1
+        },
+        "style": "style1",
+        "styleWorkspace": "image",
+        "volume": {
+            "active": true,
+            "style": 1
+        },
+        "wifi": {
+            "active": true,
+            "style": 1
+        },
+        "workspaceCount": 9
+    },
+    "clock": {
+        "enableWidget": true,
+        "positionWidget": "top",
+        "timeFormat": "24h"
+    },
+    "dashboard": {
+        "appGrid": [
+            {
+                "name": "firefox"
+            },
+            {
+                "name": "firefox"
+            },
+            {
+                "name": "firefox"
+            },
+            {
+                "name": "firefox"
+            },
+            {
+                "name": "firefox"
+            },
+            {
+                "name": "firefox"
+            },
+            {
+                "name": "firefox"
+            },
+            {
+                "name": "firefox"
+            },
+            {
+                "name": "firefox"
+            }
+        ],
+        "fullname": "ms",
+        "urlAvatar": "",
+        "username": "ms"
+    },
+    "effects": {
+        "workspaceAnimation": ""
+    },
+    "general": {
+        "lang": "en",
+        "scale": 1,
+        "screenHeight": 1080,
+        "screenWidth": 1920
+    },
+    "wallpaper": {
+        "defaultWallpaper": "",
+        "directory": "/home/ms/Pictures/Wallpapers",
+        "enableMultiMonitorDirectories": false,
+        "enabled": true,
+        "fillColor": "#000000",
+        "fillMode": "crop",
+        "monitors": [
+        ],
+        "overviewEnabled": true,
+        "recursiveSearch": false,
+        "setWallpaperOnAllMonitors": true,
+        "shaders": 0,
+        "transitionDuration": 1500,
+        "transitionEdgeSmoothness": 0.1,
+        "videoLoop": true,
+        "videoMuted": true,
+        "videoPlaybackRate": 1
+    },
+    "weather": {
+        "keyApi": "21e0f911c7de4308916165005251210",
+        "location": "Ho Chi Minh City,Vietnam"
+    }
+}
