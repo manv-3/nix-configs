@@ -1,0 +1,14 @@
+{
+    "github.copilot.nextEditSuggestions.eagerness": "auto",
+    "containers.containerClient": "com.microsoft.visualstudio.containers.docker",
+    "containers.orchestratorClient": "com.microsoft.visualstudio.orchestrators.dockercompose",
+    "github.copilot.nextEditSuggestions.enabled": true
+,
+  "material-code.primaryColor": "#291C2D",
+  "github.copilot.enable": {
+    "*": false,
+    "plaintext": false,
+    "markdown": false,
+    "scminput": false
+  }
+}

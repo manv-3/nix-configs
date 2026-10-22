@@ -1,0 +1,8 @@
+.obsolete
+formulahendry.code-runner-0.12.2
+mongodb.mongodb-vscode-1.18.0
+mongodb.mongodb-vscode-1.18.1
+ms-azuretools.vscode-containers-2.5.2
+ms-azuretools.vscode-containers-2.5.3
+ritwickdey.liveserver-5.7.10
+rodrigovallades.es7-react-js-snippets-1.9.3
