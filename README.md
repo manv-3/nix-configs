@@ -1,6 +1,8 @@
 # Personal NixOS & Desktop Configuration
 
-Modular, performance-tuned NixOS setup with Hyprland (Wayland), Quickshell dynamic desktop bars, dedicated GPU offload workflows, and power-profile specialisations.
+Complete, modular NixOS system and user environment backup with Hyprland (Wayland), Quickshell, dedicated GPU offload wrappers, power-profile specialisations, and desktop application tweaks.
+
+> For the standalone, portable multi-shell collection without machine-specific NixOS configs, see [manv-3-nix-configs](https://github.com/manv-3/manv-3-nix-configs).
 
 ---
 
@@ -12,11 +14,12 @@ Modular, performance-tuned NixOS setup with Hyprland (Wayland), Quickshell dynam
 - **Desktop Shell:** [Quickshell](https://quickshell.outfoxxed.me/) with **Lotus Shell** dynamic island & widgets, plus fast-switchable presets
 - **Graphics & Video Acceleration:**
   - Hybrid Intel UHD Graphics + NVIDIA GeForce RTX 3050 Laptop GPU
-  - Intel VA-API (`intel-media-driver` / `iHD`) configured system-wide for smooth, efficient hardware video decoding
-  - NVIDIA Prime render offload for high-performance apps and games
-- **Audio:** PipeWire + WirePlumber + Cava audio visualizer
-- **Peripherals:** OpenTabletDriver with Gaomon S620 tablet calibration and bindings
-- **Virtualization:** VirtualBox host with `vboxusers` group integration
+  - Intel VA-API (`intel-media-driver` / `iHD`) via `~/.local/lib/dri` (`bin/setup-vaapi-dri.sh`)
+  - NVIDIA Prime render offload wrapper for Firefox (`bin/firefox` + `dotlocal/share/applications/firefox.desktop`)
+- **Audio & Visualization:** PipeWire + WirePlumber + Cava shaders + EasyEffects
+- **Peripherals:** OpenTabletDriver with Gaomon S620 calibration and plugins
+- **Virtualization:** Docker + VirtualBox host (`vboxusers`)
+- **Editors & Tools:** VS Code settings/extensions, Neobean Neovim custom keymaps & cheatsheet, OBS Studio profiles, `btop` (CUDA), `nvtop`, `htop`, `swappy`, `fuzzel`, `qtengine`
 
 ---
 
@@ -26,79 +29,63 @@ Modular, performance-tuned NixOS setup with Hyprland (Wayland), Quickshell dynam
 ├── configuration.nix          # Core NixOS system specification
 ├── hardware-configuration.nix # Target machine hardware definitions & disk UUIDs
 ├── alg-rgb.nix                # RGB device controls and configuration
-├── power-modes/               # NixOS specialisation profiles
-│   ├── performance.nix        # Unthrottled GPU/CPU profile
-│   ├── powersave.nix          # Battery-optimized profile
-│   └── powermode              # Interactive / CLI switcher utility
-├── dotconfig/                 # XDG .config dotfiles
-│   ├── hypr/                  # Hyprland configs, monitors, bindings, shaders & scripts
-│   ├── quickshell/            # Lotus Shell QML widgets, island, and services
-│   ├── kitty/                 # Kitty terminal colors and font styling
-│   ├── rofi/                  # Application launcher & switcher themes
-│   ├── btop/                  # Resource monitor layout, themes, and CUDA support
-│   ├── cava/                  # Audio spectrum shaders and themes
-│   ├── OpenTabletDriver/      # Drawing tablet mappings and plugins
-│   ├── gtk-3.0/ & gtk-4.0/    # Dark mode themes and CSS overrides
-│   ├── nvtop/                 # NVTOP GPU monitor color theme
-│   ├── swappy/                # Swappy screenshot annotation config
-│   └── htop/                  # Htop layout configuration
-├── dotshell/                  # User shell environment files
-│   ├── .bashrc                # VA-API hardware acceleration exports and PATH setup
-│   ├── .profile               # Wayland environment variables
-│   └── .zshrc                 # Aliases (neobean Neovim) and local environment
-└── bin/                       # Custom executable wrappers
-    ├── btop                   # GPU-enabled btop launcher with OpenGL driver library path
-    └── firefox                # NVIDIA Prime offloaded Firefox wrapper with NVDEC VA-API
+├── power-modes/               # NixOS specialisation profiles & CLI switcher
+├── dotconfig/                 # XDG ~/.config backups (hypr, quickshell, kitty, rofi, btop,
+│                              # cava, htop, nvtop, swappy, gtk-3.0, gtk-4.0, qtengine, fuzzel,
+│                              # cartoon-shell, illogical-impulse, OpenTabletDriver, systemd/user,
+│                              # Code, obs-studio, nvim-neobean, wal)
+├── dotshell/                  # .bashrc, .bash_profile, .profile, .zshrc, .gtkrc-2.0
+├── doticons/                  # ~/.icons/default/index.theme (Adwaita cursor fallback)
+├── dotlocal/                  # ~/.local/share/applications/firefox.desktop
+├── dconf/                     # dconf dump (GTK/GNOME dark-mode & file-chooser settings)
+├── neovim-learn/              # Neobean shortcuts cheatsheet (md, typ, pdf, png)
+├── bin/                       # Custom wrappers (btop, firefox, setup-vaapi-dri.sh)
+└── scripts/                   # NixOS recovery helpers (fix-boot.sh, fix-mongodb.sh)
 ```
 
 ---
 
 ## Power Modes (Specialisations)
 
-The system includes two NixOS specialisations switchable at runtime without rebooting:
-
-| Mode | Command | Characteristics |
-|------|---------|-----------------|
-| **Performance** | `sudo powermode performance` | Full discrete GPU power, unconstrained CPU governors |
-| **Powersave** | `sudo powermode powersave` | Integrated GPU priority, aggressive CPU frequency scaling |
-
-Switch directly with the built-in `powermode` command:
 ```bash
 sudo powermode performance
-# or
 sudo powermode powersave
 ```
 
 ---
 
-## Installation & Deployment
+## Full Restore Guide
 
-### 1. Fresh Machine Setup
+### 1. System Configuration
 ```bash
 git clone https://github.com/manv-3/nix-configs.git ~/nixos-config
 cd ~/nixos-config
-```
-
-### 2. Generate Hardware Config
-Do not overwrite your hardware config with an external machine's UUIDs:
-```bash
-sudo nixos-generate-config --dir ./
-```
-
-### 3. Deploy System Configuration
-```bash
+sudo nixos-generate-config --dir ./   # Only if installing on new hardware
 sudo cp -r configuration.nix alg-rgb.nix hardware-configuration.nix power-modes /etc/nixos/
 sudo nixos-rebuild switch
 ```
 
-### 4. Deploy User Dotfiles & Scripts
+### 2. User Dotfiles, Wrappers & Services
 ```bash
-# Link or copy dotconfigs
-mkdir -p ~/.config ~/.local/bin
+mkdir -p ~/.config ~/.local/bin ~/.local/share/applications ~/.icons
 cp -r dotconfig/* ~/.config/
-cp dotshell/.bashrc ~/.bashrc
-cp dotshell/.profile ~/.profile
-cp dotshell/.zshrc ~/.zshrc
+cp dotshell/.bashrc dotshell/.bash_profile dotshell/.profile dotshell/.zshrc dotshell/.gtkrc-2.0 ~/
+cp -r doticons/* ~/.icons/
+cp -r dotlocal/share/applications/* ~/.local/share/applications/
+cp -r neovim-learn ~/
 cp bin/* ~/.local/bin/
 chmod +x ~/.local/bin/*
+
+# Recreate ~/.local/lib/dri symlinks for Intel iHD VA-API
+~/.local/bin/setup-vaapi-dri.sh
+
+# Restore GNOME/GTK dark mode & Nautilus dconf preferences
+dconf load / < dconf/gnome-interface.ini
+
+# Enable clipboard wipe on logout
+systemctl --user daemon-reload
+systemctl --user enable cliphist-wipe.service
+
+# Optional: restore custom Neobean keymaps after cloning linkarzu/dotfiles-latest
+cp dotconfig/nvim-neobean/keymaps.lua ~/.config/linkarzu/dotfiles-latest/neovim/neobean/lua/config/keymaps.lua
 ```
